@@ -1,0 +1,33 @@
+@use '../../../../../styles/_fonts' as fonts;
+@use '../../../../../styles/palabrink-colors' as customTheme;
+@use 'sass:map';
+
+// TODO:Añadir colores y tipologías de Palabrink
+// img{
+//     position: absolute;
+//     left: 80vw;
+//     display: flex;
+//     top: 2vh;
+// }
+.comment-container {
+  background-color: white;
+  border-radius: 0.7rem;
+  padding: 1rem;
+  max-width: fit-content;
+}
+
+img {
+  border-radius: 20rem;
+  width: 5rem;
+  // max-height: 10vw;
+}
+
+.star {
+  width: 1rem;
+  height: 1rem;
+  fill: rgba(map.get(customTheme.$primary-palette, 20), 0.25);
+
+  &.lit {
+    fill: map.get(customTheme.$primary-palette, 20);
+  }
+}

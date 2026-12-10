@@ -12,6 +12,8 @@ import { MatDialog } from '@angular/material/dialog';
 import { ConfirmPasswordDialog } from '../confirm-password-dialog/confirm-password-dialog';
 import { ImageUploader } from '../../../shared/components/image-uploader/image-uploader';
 import { PalabrinkUser } from '../../interfaces/user.interface';
+import { ConfirmDialog } from '../../../shared/components/confirm-dialog/confirm-dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 @Component({
   selector: 'app-profile',
@@ -29,7 +31,7 @@ import { PalabrinkUser } from '../../interfaces/user.interface';
 })
 export class Profile implements OnInit {
   public profileForm: FormGroup;
-  public isPasswordHidden = signal(true);
+
   private _dialog = inject(MatDialog);
 
   constructor(
@@ -42,18 +44,17 @@ export class Profile implements OnInit {
     private _firebaseCnUsers: FirebaseCnUsers,
 
     private _router: Router,
+
+    private _popUp: MatSnackBar,
   ) {
-    this.profileForm = this._fb.group(
-      {
-        email: [{ value: _firebaseCnUsers.selectedUser()?.email, disabled: true }],
-        name: [
-          _firebaseCnUsers.selectedUser()?.displayName,
-          [Validators.required, Validators.pattern(/^[a-zA-Z0-9]+$/)],
-        ],
-        profileImgUrl: [_firebaseCnUsers.selectedUser()?.photoURL, Validators.required],
-      },
-      // TODO: ADD VALIDATORS
-    );
+    this.profileForm = this._fb.group({
+      email: [{ value: _firebaseCnUsers.selectedUser()?.email, disabled: true }],
+      name: [
+        _firebaseCnUsers.selectedUser()?.displayName,
+        [Validators.required, Validators.pattern(/^[a-zA-Z0-9]+$/)],
+      ],
+      profileImgUrl: [_firebaseCnUsers.selectedUser()?.photoURL, Validators.required],
+    });
   }
 
   ngOnInit(): void {
@@ -71,17 +72,12 @@ export class Profile implements OnInit {
 
     this._firebaseCnUsers.updateProfile(userObject);
   }
-
-  hidePassword() {
-    this.isPasswordHidden.set(!this.isPasswordHidden());
-  }
-
   openChangePsswd() {
     const dialogRef = this._dialog.open(ConfirmPasswordDialog, {
-      minHeight: '20rem',
-      minWidth: '25rem',
-      maxHeight: '100rem',
-      maxWidth: '125rem',
+      // minHeight: '20rem',
+      // minWidth: '25rem',
+      // maxHeight: '100rem',
+      // maxWidth: '125rem',
     });
 
     dialogRef.afterClosed().subscribe((result) => {
@@ -93,5 +89,21 @@ export class Profile implements OnInit {
   }
   getImageUrl(url: string) {
     this.profileForm.patchValue({ profileImgUrl: url });
+  }
+
+  deleteAccount() {
+    // OPT cambiar diálogo
+    const dialogRef = this._dialog.open(ConfirmDialog, {
+      disableClose: true,
+    });
+
+    dialogRef.afterClosed().subscribe((accepted) => {
+      if (accepted) {
+        this._firebaseCnUsers.deleteAccount()
+        this._router.ngOnDestroy;
+        this._router.navigateByUrl('login');
+        this._popUp.open('Cuenta borrada exitosamente', 'Cerrar', { duration: 3000 });
+      }
+    });
   }
 }

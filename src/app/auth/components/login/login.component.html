@@ -13,7 +13,7 @@
       <mat-label>Contraseña</mat-label>
       <input
         matInput
-        [type]="isPasswordHidden() ? 'password' : 'text'"
+        [type]="formService.isPasswordHidden() ? 'password' : 'text'"
         id="loginPassword"
         formControlName="password"
       />
@@ -22,10 +22,10 @@
         matSuffix
         type="button"
         [attr.aria-label]="'Hide password'"
-        [attr.aria-pressed]="isPasswordHidden()"
-        (click)="hidePassword()"
+        [attr.aria-pressed]="formService.isPasswordHidden()"
+        (click)="formService.hidePassword()"
       >
-        <mat-icon>{{ isPasswordHidden() ? 'visibility_off' : 'visibility' }}</mat-icon>
+        <mat-icon>{{ formService.isPasswordHidden() ? 'visibility_off' : 'visibility' }}</mat-icon>
       </button>
       @if (formService.invalid(loginForm, 'password')) {
         <mat-error> La contraseña tiene menos de 6 caracteres</mat-error>

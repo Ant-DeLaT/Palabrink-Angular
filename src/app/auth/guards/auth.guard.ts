@@ -1,19 +1,33 @@
-import { inject } from '@angular/core';
+import { inject, PLATFORM_ID } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { getAuth, onAuthStateChanged } from 'firebase/auth';
 import { FirebaseCnUsers } from '../services/firebase-cn-users';
+import { isPlatformBrowser } from '@angular/common';
 
 export const authGuard: CanActivateFn = () => {
-  inject(FirebaseCnUsers);
-
+  const platformId = inject(PLATFORM_ID);
   const router = inject(Router);
+
+  // En SSR no hay sesión de cliente; delega la comprobación al navegador tras hidratar
+  if (!isPlatformBrowser(platformId)) {
+    return true;
+  }
+
+  inject(FirebaseCnUsers);
   const auth = getAuth();
 
   return new Promise((resolve) => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      unsubscribe(); // Se detiene la escucha tras la primera respuesta
-      user ? resolve(true):resolve(router.parseUrl('/login'));
-    });
+    const unsubscribe = onAuthStateChanged(
+      auth,
+      (user) => {
+        unsubscribe();
+        resolve(user ? true : router.parseUrl('/login'));
+      },
+      () => {
+        unsubscribe();
+        resolve(router.parseUrl('/login'));
+      },
+    );
   });
 };
 /*

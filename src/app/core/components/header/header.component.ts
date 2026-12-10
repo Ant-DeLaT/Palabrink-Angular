@@ -6,10 +6,11 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatButtonModule } from '@angular/material/button';
 import { FirebaseCnUsers } from '../../../auth/services/firebase-cn-users';
 import { Router } from '@angular/router';
+import { MatTooltip } from '@angular/material/tooltip';
 
 @Component({
   selector: 'app-header',
-  imports: [MatIconModule, MatButtonModule, MatMenuModule],
+  imports: [MatIconModule, MatButtonModule, MatMenuModule, MatTooltip],
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss',
 })

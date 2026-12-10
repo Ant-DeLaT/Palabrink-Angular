@@ -31,13 +31,10 @@ import { MatIconModule } from '@angular/material/icon';
 })
 export class Register implements OnInit {
   //Propiedades de la clase
-  public isPasswordHidden = signal(true);
-  public isVerifyHidden = signal(true);
   public registerForm: FormGroup;
-  public tooltipText =
-    'La contraseña debe seguir los siguientes requisitos:\n\n- Una letra mayúscula\n- Una letra minúscula\n- Un símbolo';
 
-  //Flujo de vida en order
+  //Flujo de vida en orden
+  //Inyecciones, NgOnInit,
   constructor(
     private _formb: FormBuilder,
     public formService: FormService,
@@ -83,12 +80,5 @@ export class Register implements OnInit {
     };
 
     this._firebaseCnUsers.register(userObject);
-  }
-
-  hidePassword() {
-    this.isPasswordHidden.set(!this.isPasswordHidden());
-  }
-  hideVerify() {
-    this.isVerifyHidden.set(!this.isVerifyHidden());
   }
 }

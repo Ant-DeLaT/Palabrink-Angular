@@ -1,0 +1,49 @@
+<section>
+    <form [formGroup]="createBookForm" (ngSubmit)="onSubmit()">
+        <div class="row mb-4">
+            <mat-form-field class="col">
+                <mat-label>ISBN</mat-label>
+                <input matInput type="text" formControlName="isbn" />
+
+                @let isbnErrors = formService.invalid(createBookForm, 'isbn');
+                <mat-error>
+                    @if (isbnErrors?.['pattern']) {
+                    <span>El ISBN no es válido.</span>
+                    }
+                </mat-error>
+            </mat-form-field>
+            <button matButton="" type="button" (click)="checkISBN(createBookForm.value.isbn)"
+                [disabled]="(!createBookForm.value.isbn || isbnErrors)">Comprobar
+                ISBN</button>
+        </div>
+        <mat-form-field class="col-4">
+            <mat-label>Título</mat-label>
+            <input matInput type="text" formControlName="title">
+        </mat-form-field>
+        <mat-form-field class="col-4">
+            <mat-label>Autor</mat-label>
+            <input matInput type="text" formControlName="author">
+        </mat-form-field>
+        <mat-form-field class="col-4">
+            <mat-label>Género</mat-label>
+            <input matInput type="text" formControlName="genre">
+        </mat-form-field>
+        <mat-form-field class="col-12">
+            <mat-label>Descripción</mat-label>
+            <textarea matInput type="textarea" formControlName="description"></textarea>
+        </mat-form-field>
+        <div class="row">
+            <mat-label>Imagen de la cubierta</mat-label>
+            <app-image-uploader (urlEmitter)="getImageUrl($event)"> </app-image-uploader>
+        </div>
+        <a href="library" style="text-decoration: none;">
+            <button matButton="" class="" type="button">
+                Volver
+            </button>
+        </a>
+
+        <button matButton="filled" class="" type="submit">
+            {{btnContents()}}
+        </button>
+    </form>
+</section>

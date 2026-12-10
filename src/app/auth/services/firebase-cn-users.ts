@@ -1,6 +1,6 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { initializeApp } from 'firebase/app';
-import { addDoc, collection, Firestore, getDocs } from 'firebase/firestore/lite';
+import { addDoc, collection, deleteDoc, doc, Firestore, getDocs } from 'firebase/firestore/lite';
 import { environment } from '../../../environments/environment';
 import {
   getAuth,
@@ -16,6 +16,7 @@ import {
   updatePassword,
   confirmPasswordReset,
   sendPasswordResetEmail,
+  deleteUser,
 } from 'firebase/auth';
 import { PalabrinkUser } from '../interfaces/user.interface';
 import { Router } from '@angular/router';
@@ -45,7 +46,7 @@ export class FirebaseCnUsers {
   public readonly USERNAME_PATTERN = /^[a-zA-Z0-9]+$/;
   public readonly PASSWORD_PATTERN = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[^a-zA-Z0-9]).+$/;
 
-  private _auth: Auth;
+  public _auth: Auth;
 
   public selectedUser = signal<User | null>(null);
   public canChangePassword = signal(false);
@@ -59,14 +60,19 @@ export class FirebaseCnUsers {
 
   async register({ email, password, name }: PalabrinkUser) {
     try {
-      //TODO: Validar si nombre usuario existe
+      //OPT: Validar si nombre usuario existe
       const credential = await createUserWithEmailAndPassword(this._auth, email!, password!);
 
+
+      //TODO: Sustituir todos los updateProfile por un POST/PUT a la tabla users de la BD
+      //Tabla users
+      // user-id,display-name,photo-url
       await updateProfile(credential.user, {
         displayName: name,
         photoURL:
           'https://cdn.agenciasinc.es/var/ezwebin_site/storage/images/_aliases/img_1col/en-exclusiva/programados/mi-gato-tiene-genes-de-leopardo/5668482-1-esl-MX/Mi-gato-tiene-genes-de-leopardo.jpg',
       });
+
       this._router.navigate(['/']);
       this._popUp.open('Usuario registrado correctamente', 'Cerrar');
       return credential.user;
@@ -142,7 +148,7 @@ export class FirebaseCnUsers {
   }
 
   async changeUserPassword(newPassword: string, oobCode?: string): Promise<void> {
-    // oob-> Out Of Bounds
+    // oob-> Out Of Bounds (New Password link)
     if (oobCode) {
       await confirmPasswordReset(this._auth, oobCode, newPassword);
       return;
@@ -158,10 +164,17 @@ export class FirebaseCnUsers {
   }
 
   async sendRecoveryEmail(email: string): Promise<void> {
-    console.log(window.location.origin);
-
     await sendPasswordResetEmail(this._auth, email.trim(), {
       url: `${window.location.origin}/change-password`,
     });
   }
+
+  async deleteAccount(): Promise<any> {
+    if (!this.selectedUser()) return;
+    await deleteUser(this.selectedUser()!);
+  }
+
+  // async getUserById(id: string) {
+  //   const userRecord = await this._auth.getUser(id);
+  // }
 }

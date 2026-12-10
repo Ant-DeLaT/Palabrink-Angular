@@ -5,15 +5,15 @@
   border-radius: 1rem;
   aspect-ratio: 2/3;
   width: 20vw;
-  margin-left: 2.5vw;
-  margin-right: 2.5vw;
+  margin: 2rem;
 
   h3 {
     margin: 1rem;
   }
 
-  img {
+  .card-image {
     border-radius: 0.7rem;
+    width: 100%;
   }
 }
 

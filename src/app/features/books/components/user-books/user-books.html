@@ -1,1 +1,15 @@
-<p>user-books works!</p>
+<section class="row justify-content-start m-0">
+  <!-- ISBN incompleto, -->
+  <button matButton="filled" class="btn-add-book-menu" type="button"
+    (click)="router.navigate(['create-edit-book'])">Añadir Libro</button>
+
+  <!-- pages
+dialogs
+components -->
+
+  @for (book of books(); track book.id) {
+  <app-book-card class="comment-card col-12 col-md-4 col-xl-3" [book]="book"> </app-book-card>
+  } @empty {
+  <p>No hay libros registrados</p>
+  }
+</section>

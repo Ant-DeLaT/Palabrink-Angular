@@ -21,7 +21,6 @@ import { MatTooltipModule } from '@angular/material/tooltip';
     CommonModule,
     MatIconModule,
     ReactiveFormsModule,
-    CommonModule,
     MatFormField,
     MatInputModule,
     MatButtonModule,
@@ -39,12 +38,8 @@ export class ChangePassword implements OnInit, OnDestroy {
   public isRecoveryMode = computed(() => Boolean(this.oobCode()));
 
   public changePasswordForm: FormGroup;
-  //TODO: Pasarlo a FormService
-  public isPasswordHidden = signal(true);
-  public isVerifyHidden = signal(true);
 
-  public tooltipText =
-    'La contraseña debe seguir los siguientes requisitos:\n\n- Una letra mayúscula\n- Una letra minúscula\n- Un símbolo';
+
 
   constructor(
     private fb: FormBuilder,
@@ -99,14 +94,6 @@ export class ChangePassword implements OnInit, OnDestroy {
       });
 
       this._router.navigate([this.isRecoveryMode() ? '/login' : '/profile']);
-    } catch (error) { }
-  }
-
-  //TODO: Pasarlo a FormService
-  hidePassword() {
-    this.isPasswordHidden.set(!this.isPasswordHidden());
-  }
-  hideVerify() {
-    this.isVerifyHidden.set(!this.isVerifyHidden());
+    } catch (error) {}
   }
 }

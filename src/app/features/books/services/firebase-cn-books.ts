@@ -4,19 +4,18 @@ import { environment } from '../../../../environments/environment';
 import {
   collection,
   query,
-  where,
   getDocs,
   Firestore,
   getFirestore,
   getDoc,
   doc,
+  addDoc,
+  updateDoc,
 } from 'firebase/firestore/lite';
 import { Book } from '../interfaces/book';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
-@Injectable(
-  
-)
+@Injectable()
 export class FirebaseCnBooks {
   private _popUp = inject(MatSnackBar);
 
@@ -50,7 +49,6 @@ export class FirebaseCnBooks {
       });
       return Promise.reject(error);
     }
-    // return
   }
 
   public async getBookById(id: string): Promise<Book> {
@@ -79,6 +77,68 @@ export class FirebaseCnBooks {
     } catch (error) {
       this._popUp.open(`Error: ${error}`, 'Cerrar', { panelClass: ['snackbar-error'] });
       return Promise.reject(error);
+    }
+  }
+
+  public async createBook(book: Omit<Book, 'id'>): Promise<string> {
+    try {
+      const booksCollection = collection(this._db, 'libros');
+      const docRef = await addDoc(booksCollection, {
+        title: book.title,
+        cover_url: book.cover_url ?? '',
+        isbn: book.isbn ?? '',
+        author: book.author ?? '',
+        genre: book.genre ?? '',
+        description: book.description ?? '',
+      });
+
+
+
+      if (docRef.id) {
+        this._popUp.open('Libro creado correctamente', 'Cerrar', {
+          duration: this.NOTIFICATION_TIMER,
+        });
+
+        return docRef.id;
+      } else {
+        this._popUp.open('Error: No se pudo crear el libro', 'Cerrar', {
+          panelClass: ['snackbar-error'],
+        });
+        return Promise.reject('No se pudo crear el libro');
+      }
+    } catch (error) {
+      this._popUp.open(`Error: ${error}`, 'Cerrar', {
+        panelClass: ['snackbar-error'],
+      });
+      return Promise.reject(error);
+    }
+  }
+
+  public async updateBook(bookId: string, bookData: Book): Promise<void> {
+    try {
+      const d = doc(this._db, 'libros', bookId);
+
+      //TODO: const coverImage = bookData.cover_url ?? DEFAULT_COVER_IMG;
+
+      await updateDoc(d, { title: bookData.title, author: bookData.author, genre: bookData.genre, description: bookData.description, isbn: bookData.isbn, cover_url: bookData.cover_url })
+
+      this._popUp.open('Libro listo para editar', 'Cerrar', {
+        duration: this.NOTIFICATION_TIMER,
+      });
+
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  public async updateBookRating(bookId: string, rating: number): Promise<void> {
+    try {
+      const d = doc(this._db, 'libros', bookId);
+
+      await updateDoc(d, { rating })
+
+    } catch (error) {
+      console.error(error);
     }
   }
 }

@@ -1,7 +1,7 @@
 import { Component, inject, input, OnInit } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { Book } from '../../interfaces/book';
-import { BookDialog } from '../book-dialog/book-dialog';
+import { BookDialog } from '../dialogs/book-dialog/book-dialog';
 
 @Component({
   selector: 'app-book-card',
@@ -20,7 +20,6 @@ export class BookCard implements OnInit {
   }
 
   openCard() {
-    //TODO: Aprovechar propiedades MatDialog: MaxWidth,MaxHeight,MinWidth,MinHeight
     const dialogRef = this._dialog.open(BookDialog, {
       //Call to value "Signal->SignalValue()"
       data: this.book(),

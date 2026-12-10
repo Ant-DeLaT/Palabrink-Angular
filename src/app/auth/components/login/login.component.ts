@@ -19,7 +19,6 @@ import { Router } from '@angular/router';
 })
 export class Login implements OnInit {
   public loginForm: FormGroup;
-  public isPasswordHidden = signal(true);
 
   constructor(
     private fb: FormBuilder,
@@ -45,9 +44,5 @@ export class Login implements OnInit {
   onSubmit() {
     const user: PalabrinkUser = this.loginForm.value;
     this._firebaseCnUsers.login(user);
-  }
-  //TODO
-  hidePassword() {
-    this.isPasswordHidden.set(!this.isPasswordHidden());
   }
 }

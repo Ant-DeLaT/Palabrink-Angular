@@ -2,16 +2,20 @@
 @use '../../../../styles/palabrink-colors' as customTheme;
 
 .sidebar-container {
-
+  // TODO COMPROBAR CAMBIOS ESTILOS
+  // background: linear-gradient(
+  // to bottom,
+  // map.get(customTheme.$tertiary-palette, 70) 5%,
+  // map.get(customTheme.$primary-palette, 70)100% );
   .sidebar-list {
     list-style: none;
     li {
       margin: 1rem 0 1rem 0;
 
-        a {
-       color:map.get(customTheme.$primary-palette, 80);
-      //  font-family: fonts.$body-bold;
-    }
+      a {
+        color: map.get(customTheme.$primary-palette, 80);
+        //  font-family: fonts.$body-bold;
+      }
     }
   }
 }
