@@ -5,8 +5,14 @@
 @use 'sass:map';
 @include fonts.font-faces;
 
-html {
+html,body {
   height: 100%;
+  
+  // height: auto;
+  min-height: 100%;
+  overflow-x: hidden; /* opcional, evita scroll horizontal accidental */
+  overflow-y: inherit;   /* scroll principal en el navegador */
+
   // Aplica el tema completo de Material 3 a toda la app
   // @include mat.all-component-themes(mat.$theme);
 }
@@ -54,16 +60,21 @@ body {
 
   //#region Overrides
   mat-drawer {
+    
+      display: flex;
     // background color= Navegador no conoce image; funciona como "alternative"
     background-color: var(--mat-sys-surface);
-    // background-color: black;
-    //  map.get(customTheme.$secondary-palette,40) 3%,
-    // background-image= Fondo establecido, en este caso como gradientes
-    background-image: -moz-linear-gradient(var(--mat-sys-surface) 0.1%,
+      // background-image= Fondo establecido, en este caso como gradientes
+      
+      // -moz-linear-gradient = GRADIENTE EXCLUSIVO DE FIREFOX
+      // -webkit-linear-gradient= GRADIENTE GENÉRICO
+    background-image: -webkit-linear-gradient(var(--mat-sys-surface) 0.1%,
         map.get(customTheme.$tertiary-palette, 50) 3%,
         map.get(customTheme.$tertiary-palette, 25) 40%,
         map.get(customTheme.$secondary-palette, 25) 95%,
         var(--mat-sys-surface) 99.9%);
+    
+    
   }
 
   .snackbar-error {

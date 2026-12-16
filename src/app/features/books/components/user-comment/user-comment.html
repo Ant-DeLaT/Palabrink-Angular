@@ -1,28 +1,26 @@
 <!-- TODO AQUI SE PONEN COMENTARIOS -->
 <div class="comment-container">
     <div class="row">
-        <h2 class="col-10"> 
-            {{firebaseCnUsers.selectedUser()?.displayName}}
-            
+        <h2 class="col-10">
+            {{comment().userName}}
+
             <!-- comment.username -->
         </h2>
         <!-- firebaseCnUsers.profile -->
 
         <img class="col-2" [src]="
-            firebaseCnUsers.selectedUser()?.photoURL
+            comment().userImgUrl
             " alt="Profile picture">
     </div>
     <div>
         <!-- TODO: El rating se debe mostrar en el NUEVO COMPONENTE de las estrell  -->
         @for (star of stars; track star) {
-            <svg class="star" [class.lit]="isLit(star)" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
-              aria-hidden="true" focusable="false">
-              <polygon
+        <svg class="star" [class.lit]="isLit(star)" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+            aria-hidden="true" focusable="false">
+            <polygon
                 points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-            </svg>
-            }
-        
-        <!-- {{comment().rating}} -->
+        </svg>
+        }
     </div>
     <div>
         {{comment().comment}}

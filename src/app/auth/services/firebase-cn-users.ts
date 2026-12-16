@@ -1,6 +1,6 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { initializeApp } from 'firebase/app';
-import { addDoc, collection, deleteDoc, doc, Firestore, getDocs } from 'firebase/firestore/lite';
+
 import { environment } from '../../../environments/environment';
 import {
   getAuth,
@@ -21,6 +21,9 @@ import {
 import { PalabrinkUser } from '../interfaces/user.interface';
 import { Router } from '@angular/router';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { addDoc, collection, doc, getDocs, getFirestore, query, setDoc, updateDoc, where } from 'firebase/firestore/lite';
+
+
 
 @Injectable({
   providedIn: 'root',
@@ -46,33 +49,62 @@ export class FirebaseCnUsers {
   public readonly USERNAME_PATTERN = /^[a-zA-Z0-9]+$/;
   public readonly PASSWORD_PATTERN = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[^a-zA-Z0-9]).+$/;
 
-  public _auth: Auth;
+  public auth: Auth;
 
   public selectedUser = signal<User | null>(null);
+  public selectedUserProfile = signal<PalabrinkUser | null>(null);
+
   public canChangePassword = signal(false);
+
+  private readonly _db;
+
+  private readonly DEFAULT_PHOTO_URL = 'https://cdn.agenciasinc.es/var/ezwebin_site/storage/images/_aliases/img_1col/en-exclusiva/programados/mi-gato-tiene-genes-de-leopardo/5668482-1-esl-MX/Mi-gato-tiene-genes-de-leopardo.jpg'
 
   constructor() {
     const app = initializeApp(environment.firebase);
-    this._auth = getAuth(app);
+    this.auth = getAuth(app);
+    this._db = getFirestore(app);
 
-    onAuthStateChanged(this._auth, (user) => this.selectedUser.set(user));
+    onAuthStateChanged(this.auth, async (user) => {
+      this.selectedUser.set(user);
+
+      if (user) {
+        const profile = await this.getUserById(user.uid);
+        this.selectedUserProfile.set(profile);
+      } else {
+        this.selectedUserProfile.set(null);
+      }
+    });
   }
 
   async register({ email, password, name }: PalabrinkUser) {
     try {
-      //OPT: Validar si nombre usuario existe
-      const credential = await createUserWithEmailAndPassword(this._auth, email!, password!);
-
+      //OPT: La validación la aplica Google
+      const credential = await createUserWithEmailAndPassword(this.auth, email!, password!);
 
       //TODO: Sustituir todos los updateProfile por un POST/PUT a la tabla users de la BD
       //Tabla users
       // user-id,display-name,photo-url
-      await updateProfile(credential.user, {
-        displayName: name,
-        photoURL:
-          'https://cdn.agenciasinc.es/var/ezwebin_site/storage/images/_aliases/img_1col/en-exclusiva/programados/mi-gato-tiene-genes-de-leopardo/5668482-1-esl-MX/Mi-gato-tiene-genes-de-leopardo.jpg',
-      });
+      //Ejemplo:
+      /*
+      const usersCollection = collection(this._db, 'users');
+            const docRef = await addDoc(booksCollection, {
+            auth_id:credential.user.id
+              display_name: book.title,
+              photo_url: coverImage,
+            });
 
+        Como recordatorio; Firebase se enfada si un usuario trata de acceder directamente a Auth
+      */
+      console.log({ credential });
+
+      const usersCollection = collection(this._db, 'users');
+      const docRef = await addDoc(usersCollection, {
+        auth_id: credential.user.uid,
+        display_name: name,
+        photo_url: this.DEFAULT_PHOTO_URL,
+      });
+      console.log(docRef);
       this._router.navigate(['/']);
       this._popUp.open('Usuario registrado correctamente', 'Cerrar');
       return credential.user;
@@ -88,11 +120,26 @@ export class FirebaseCnUsers {
 
   async updateProfile({ name, profileImgUrl }: PalabrinkUser) {
     try {
+      // TODO: Guardar datos en tabla, no en auth
+// Este método guarda los datos en auth de Firebase
+      
       await updateProfile(this.selectedUser()!, {
         displayName: name,
         photoURL: profileImgUrl,
       });
+      const askUserDb=query(collection(this._db,'users'),where('auth_id','==',this.selectedUser()!.uid));
+      const snapshot=await getDocs(askUserDb);
+      const docReal=snapshot.docs[0];
+      await setDoc(docReal.ref, {
+        display_name: name,
+        photo_url: profileImgUrl,
+      },{merge:true});
+      
+
       this._popUp.open('Cambios realizados correctamente', 'Cerrar');
+
+      // 
+
     } catch (error) {
       this._popUp.open(
         'Ha habido un problema, inténtelo de nuevo o contacte con el administrador',
@@ -102,9 +149,32 @@ export class FirebaseCnUsers {
     }
   }
 
+  public async getUserById(id?: string): Promise<PalabrinkUser | null> {
+    try {
+      if (!id) return null;
+
+      const q = query(collection(this._db, 'users'), where('auth_id', '==', id));
+      const querySnapshot = await getDocs(q);
+      const data = querySnapshot.docs[0].data();
+      if (
+        data
+      ) {
+        return {
+          name: data!['display_name'],
+          profileImgUrl: data!['photo_url'],
+        };
+      } else {
+        return null;
+      }
+    } catch (error) {
+      this._popUp.open(`Error: ${error}`, 'Cerrar', { panelClass: ['snackbar-error'] });
+      return Promise.reject(error);
+    }
+  }
+
   public async login({ email, password }: PalabrinkUser): Promise<User | any> {
     try {
-      const credential = await signInWithEmailAndPassword(this._auth, email!, password!);
+      const credential = await signInWithEmailAndPassword(this.auth, email!, password!);
       this._router.navigate(['/']);
       this._popUp.open(`¡Bienvenido ${credential.user.displayName}!`, 'Cerrar', {
         duration: this.NOTIFICATION_TIMER,
@@ -121,7 +191,7 @@ export class FirebaseCnUsers {
   }
 
   public async logout(): Promise<void> {
-    signOut(this._auth)
+    signOut(this.auth)
       .then(() => {
         this._router.navigateByUrl('/login');
         this._popUp.open('Se ha desconectado correctamente', 'Cerrar', {
@@ -150,7 +220,7 @@ export class FirebaseCnUsers {
   async changeUserPassword(newPassword: string, oobCode?: string): Promise<void> {
     // oob-> Out Of Bounds (New Password link)
     if (oobCode) {
-      await confirmPasswordReset(this._auth, oobCode, newPassword);
+      await confirmPasswordReset(this.auth, oobCode, newPassword);
       return;
     }
 
@@ -164,17 +234,18 @@ export class FirebaseCnUsers {
   }
 
   async sendRecoveryEmail(email: string): Promise<void> {
-    await sendPasswordResetEmail(this._auth, email.trim(), {
+    await sendPasswordResetEmail(this.auth, email.trim(), {
       url: `${window.location.origin}/change-password`,
     });
   }
 
   async deleteAccount(): Promise<any> {
+    // TODO: Hacer borrado en cascada; que borre de el doc/línea de la collection/tabla 'users' y de 'comentarios'
     if (!this.selectedUser()) return;
     await deleteUser(this.selectedUser()!);
   }
 
   // async getUserById(id: string) {
-  //   const userRecord = await this._auth.getUser(id);
+  //   const userRecord = await this.auth.getUser(id);
   // }
 }

@@ -91,7 +91,7 @@ export class SelectedBook {
     dialogRef.afterClosed().subscribe((accepted) => {
       if (accepted) {
         this.fireBaseCnComments.deleteComment(this.id()).then(() => this._getBookComments(this.id()!));
-        this._popUp.open("Libro eliminado de la biblioteca","Cerrar",{duration:3000})
+        this._popUp.open("Libro eliminado de la biblioteca", "Cerrar", { duration: 3000 })
       }
     });
 
@@ -111,6 +111,7 @@ export class SelectedBook {
           .createComment(commentData)
           .then(async () => {
             // updateBookRating
+            //TODO: Revisar recarga
             const comments = (await this.fireBaseCnComments.getCommentsByBookId(this.id())).filter(c => (c.rating > 0));
             let rating = 0;
             comments.forEach(c => {

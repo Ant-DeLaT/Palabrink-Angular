@@ -15,7 +15,7 @@ export const changePsswdGuard: CanActivateFn = (route) => {
     return true;
   }
 
-  //TODO: False???
+ 
   console.log('guard', firebaseCnUsers.canChangePassword());
   // 2. Si no hay código, exige que el usuario venga del diálogo de reautenticación
   return firebaseCnUsers.canChangePassword() || router.createUrlTree(['/']);

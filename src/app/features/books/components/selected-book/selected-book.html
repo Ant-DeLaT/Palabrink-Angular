@@ -45,7 +45,6 @@
     <div class="row gap-3">
 
       @for (comment of comments(); track comment.id) {
-      <!-- TODO: Componente aparte (user-comment.component)-->
       <app-user-comment class="col-12 col-md-4 col-xl-3" [comment]="comment"></app-user-comment>
       }
     </div>

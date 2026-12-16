@@ -8,8 +8,8 @@
   // padding-bottom: 100rem;
   width: 100%;
   height: 100%;
- 
-  
+
+
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -17,9 +17,9 @@
   padding: 1rem;
   // overflow: hidden;
   border-radius: 0.7rem;
-  
-  .comment-card{
-    background-color: map.get(customTheme.$primary-palette, 90) 
+
+  .comment-card {
+    background-color: map.get(customTheme.$primary-palette, 90)
   }
 
   &::before {
@@ -56,6 +56,7 @@
     // justify-self: center;
     // position: relative;
     border-radius: 0.7rem;
+    max-height: 45vh;
   }
 
   .subtitle {

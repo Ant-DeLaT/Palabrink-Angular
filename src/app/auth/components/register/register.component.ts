@@ -1,3 +1,4 @@
+// OPT Añadir mensaje de error cuando se introduce un correo ya existente
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatError, MatFormField, MatInputModule } from '@angular/material/input';
@@ -43,7 +44,7 @@ export class Register implements OnInit {
   ) {
     this.registerForm = this._formb.group(
       {
-        //TODO: Añadir validator usuario ya existe
+        //OPT: Añadir validator usuario ya existe
         user: ['', [Validators.required, Validators.pattern(/^[a-zA-Z0-9]+$/)]],
         email: ['', [Validators.required, Validators.email]],
         password: [

@@ -21,12 +21,19 @@ export class Header {
   public titleService = inject(HeaderService);
   public sideBarService = inject(SideBarService);
 
+  private readonly defaultAvatar = 'images/IconoPerfilXS.png';
+  private readonly defaultUserName = 'No estás conectado';
+
   public selectedUserImage = computed(
-    () => this.firebaseCnUsers.selectedUser()?.photoURL ?? 'images/IconoPerfilXS.png',
+    () => this.firebaseCnUsers.selectedUserProfile()?.profileImgUrl ?? 'images/IconoPerfilXS.png',
   );
   public selectedUserName = computed(
-    () => this.firebaseCnUsers.selectedUser()?.displayName ?? 'No estás conectado',
+    () => this.firebaseCnUsers.selectedUserProfile()?.name ?? 'No estás conectado',
   );
+
+  constructor() {
+
+  }
 
   goTo(route: string) {
     this._router.navigate([route]);

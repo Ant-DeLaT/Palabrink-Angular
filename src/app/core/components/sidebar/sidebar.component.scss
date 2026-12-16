@@ -2,11 +2,8 @@
 @use '../../../../styles/palabrink-colors' as customTheme;
 
 .sidebar-container {
-  // TODO COMPROBAR CAMBIOS ESTILOS
-  // background: linear-gradient(
-  // to bottom,
-  // map.get(customTheme.$tertiary-palette, 70) 5%,
-  // map.get(customTheme.$primary-palette, 70)100% );
+  // RESUELTO, Problema con "-moz-gradient" en vez de "-webkit-gradient"; el gradiente cargaba bien
+ 
   .sidebar-list {
     list-style: none;
     li {

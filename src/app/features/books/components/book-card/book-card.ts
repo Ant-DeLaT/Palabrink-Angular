@@ -2,22 +2,23 @@ import { Component, inject, input, OnInit } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { Book } from '../../interfaces/book';
 import { BookDialog } from '../dialogs/book-dialog/book-dialog';
+import { DEFAULT_COVER_IMG_URL } from '../../services/firebase-cn-books';
+import { MatIconModule } from '@angular/material/icon';
 
 @Component({
   selector: 'app-book-card',
-  imports: [],
+  imports: [MatIconModule],
   templateUrl: './book-card.html',
-  styleUrl: './book-card.css',
+  styleUrl: './book-card.scss',
 })
-export class BookCard implements OnInit {
+export class BookCard {
   private readonly _dialog = inject(MatDialog);
+
+  public readonly defaultCoverImgURL = DEFAULT_COVER_IMG_URL;
 
   //Default function creates signals
   public book = input.required<Book>();
 
-  ngOnInit(): void {
-    console.log(this.book());
-  }
 
   openCard() {
     const dialogRef = this._dialog.open(BookDialog, {
@@ -27,13 +28,6 @@ export class BookCard implements OnInit {
       // Dejado en automático, parece que funciona
       // minHeight: '65vh',
       // maxHeight:'200vh'
-    });
-
-    dialogRef.afterClosed().subscribe((result) => {
-      console.log(result);
-      // if (result !== undefined) {
-      //   this.animal.set(result);
-      // }
     });
   }
 }

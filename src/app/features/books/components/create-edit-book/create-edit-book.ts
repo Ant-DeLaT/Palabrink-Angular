@@ -13,7 +13,7 @@ import { Router } from '@angular/router';
 import { HeaderService } from '../../../../core/services/header.service';
 import { Book } from '../../interfaces/book';
 import { MatDialog } from '@angular/material/dialog';
-import { VerifyCreateWithIsbn } from '../dialogs/verify-create-with-isbn/verify-create-with-isbn';
+import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 
 @Component({
   selector: 'app-create-edit-book',
@@ -43,11 +43,11 @@ export class CreateEditBook {
   private _fireBaseCnComments = inject(FirebaseCnComments);
   public createBookForm: FormGroup;
   private _headerService = inject(HeaderService);
-  private _dialog=inject(MatDialog);
+  private _dialog = inject(MatDialog);
 
   public book = signal<Book | null>(null);
   public id = input<string>();
-  
+
 
   private readonly ISBN_PATTERN = /^(?=(?:\d[- ]?){9}[\dXx]$|(?:\d[- ]?){13}$)\d+(?:-\d+)*[\dXx]?$/;
 
@@ -76,9 +76,6 @@ export class CreateEditBook {
 
       if (bookId) {
         this._loadBook(bookId);
-      } else if (this.createBookForm.value.isbn) {
-        this.btnContents.set("Añadir Libro");
-        this._headerService.title.set('Añadir libro');
       } else {
         this.btnContents.set("Crear Libro");
         this._headerService.title.set('Crear libro');
@@ -123,30 +120,65 @@ export class CreateEditBook {
 
 
   }
-  private _createBook(formBook: Book):void {
-    // TODO:Si tiene ISBN, muestra primero un diálogo de confirmación
-    
-    // if (this.createBookForm.value.isbn) {
-    //   this._dialog.open(VerifyCreateWithIsbn)
-    //   return;
-    // }
-      this._firebaseCnBooks.createBook(formBook).then((bookId) => {
-        console.log("Libro creado con éxito:", bookId);
-        
-        // TODO:Añadir comentario
-        this._fireBaseCnComments
-        .createComment({ bookId: bookId, rating: 0 });
-      }
-      //Sal de la página / limpia el formulario
-    );
-  this._router.navigateByUrl("library");
+  private _createBook(formBook: Book): void {
+    // Si tiene ISBN, muestra primero un diálogo de confirmación
+
+    if (formBook.isbn) {
+
+      const dialogRef = this._dialog.open(ConfirmDialog, {
+        disableClose: true,
+        data: { title: 'Vas a crear un libro inalterable en tu librería' },
+      });
+
+      dialogRef.afterClosed().subscribe((accepted) => {
+        if (accepted) {
+          this._createInFirebase(formBook);
+        }
+      });
+
+    } else {
+      this._createInFirebase(formBook);
+    }
   }
+
+
+
+  private _createInFirebase(formBook: Book) {
+    this._firebaseCnBooks.createBook(formBook).then((bookId) => {
+      //Añadir comentario
+      this._fireBaseCnComments
+        .createComment({ bookId: bookId, rating: 0 }).then(() =>
+          this._router.navigateByUrl("library")
+        );
+
+    });
+  }
+
 
   private _editBook(bookId: string, formBook: Book) {
     // TODO:Si tiene ISBN, muestra primero un diálogo de confirmación
-    this._firebaseCnBooks.updateBook(bookId, formBook).then(() => this._router.navigate(["library"])
-    );
+    // OPT: NO RECONOCE SUBTITLE
+    if (formBook.isbn) {
+
+      const dialogRef = this._dialog.open(ConfirmDialog, {
+        disableClose: true,
+        data: { 
+          title: 'Vas a crear un libro inalterable en tu librería',
+          subtitle: '¿Estás seguro?' 
+        },
+      });
+
+      dialogRef.afterClosed().subscribe((accepted) => {
+        if (accepted) {
+          this._firebaseCnBooks.updateBook(bookId, formBook).then(() => this._router.navigate(["library"]));
+        }
+      });
+
+    } else {
+      this._firebaseCnBooks.updateBook(bookId, formBook).then(() => this._router.navigate(["library"]));
+    }
   }
+
 
 
 

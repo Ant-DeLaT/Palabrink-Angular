@@ -32,29 +32,39 @@ export class FirebaseCnComments {
 
   public async getCommentsByBookId(bookId: string): Promise<BookComment[]> {
     try {
+      this.userHasCommented.set(false);
+
       const q = query(collection(this._db, 'comentarios'), where('book_id', '==', bookId));
       const querySnapshot = await getDocs(q);
+      const currentUserId = this._firebaseCnUsers.selectedUser()?.uid;
 
-      //TODO: Pasar a servicio usuarios
-      // * Obtener por id de usuario real
-      const d = doc(this._db, 'users', 'OhDe31Kh19brA0mgm0jz4Ds4gv02');
-      const userDocSnap = await getDoc(d);
+      // Evita llamadas duplicadas a Firestore si un mismo usuario tiene varios comentarios
+      const userCache = new Map<string, ReturnType<FirebaseCnUsers['getUserById']>>();
 
-      return querySnapshot.docs.map((comment) => {
-        if (comment.get('user_id') === this._firebaseCnUsers.selectedUser()?.uid) {
-          this.userHasCommented.set(true);
-        }
+      return await Promise.all(
+        querySnapshot.docs.map(async (commentDoc) => {
+          const data = commentDoc.data();
+          const userId: string | undefined = data['user_id'];
 
-        return {
-          id: comment.id,
-          bookId: comment.get('book_id'),
-          // TODO: cambiar interfaz y preparar funciones de comentarios
-          // userName: comment.get('user_id'),
-          // userImgUrl: comment.get('user_id'),
-          rating: comment.get('rating'),
-          comment: comment.get('comment'),
-        };
-      });
+          if (userId && userId === currentUserId) {
+            this.userHasCommented.set(true);
+          }
+
+          if (userId && !userCache.has(userId)) {
+            userCache.set(userId, this._firebaseCnUsers.getUserById(userId));
+          }
+
+          const commentUser = userId ? await userCache.get(userId) : null;
+
+          return {
+            id: commentDoc.id,
+            bookId: data['book_id'],
+            userName: commentUser?.name ?? 'Usuario anónimo',
+            userImgUrl: commentUser?.profileImgUrl ?? '',
+            rating: data['rating'],
+            comment: data['comment'],
+          };
+        }));
     } catch (error) {
       return Promise.reject(error);
     }
@@ -64,20 +74,35 @@ export class FirebaseCnComments {
     try {
       const q = query(collection(this._db, 'comentarios'), where('user_id', '==', userId));
       const querySnapshot = await getDocs(q);
+      const currentUserId = this._firebaseCnUsers.selectedUser()?.uid;
 
-      //TODO: Pasar a servicio usuarios
-      // * Obtener por id de usuario real
-      const d = doc(this._db, 'users', 'OhDe31Kh19brA0mgm0jz4Ds4gv02');
-      const userDocSnap = await getDoc(d);
+      // Evita llamadas duplicadas a Firestore si un mismo usuario tiene varios comentarios
+      const userCache = new Map<string, ReturnType<FirebaseCnUsers['getUserById']>>();
 
-      return querySnapshot.docs.map((comment) => {
-        return {
-          id: comment.id,
-          bookId: comment.get('book_id'),
-          rating: comment.get('rating'),
-          comment: comment.get('comment'),
-        };
-      });
+      return await Promise.all(
+        querySnapshot.docs.map(async (commentDoc) => {
+          const data = commentDoc.data();
+          const userId: string | undefined = data['user_id'];
+
+          if (userId && userId === currentUserId) {
+            this.userHasCommented.set(true);
+          }
+
+          if (userId && !userCache.has(userId)) {
+            userCache.set(userId, this._firebaseCnUsers.getUserById(userId));
+          }
+
+          const commentUser = userId ? await userCache.get(userId) : null;
+
+          return {
+            id: commentDoc.id,
+            bookId: data['book_id'],
+            userName: commentUser?.name ?? 'Usuario anónimo',
+            userImgUrl: commentUser?.profileImgUrl ?? '',
+            rating: data['rating'],
+            comment: data['comment'],
+          };
+        }));
     } catch (error) {
       return Promise.reject(error);
     }

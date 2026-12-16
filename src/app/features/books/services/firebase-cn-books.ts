@@ -15,6 +15,8 @@ import {
 import { Book } from '../interfaces/book';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
+export const DEFAULT_COVER_IMG_URL = 'https://cdn.pixabay.com/photo/2018/01/03/09/09/book-3057901_1280.png';
+
 @Injectable()
 export class FirebaseCnBooks {
   private _popUp = inject(MatSnackBar);
@@ -81,11 +83,13 @@ export class FirebaseCnBooks {
   }
 
   public async createBook(book: Omit<Book, 'id'>): Promise<string> {
+    const coverImage = book.cover_url?.trim() || DEFAULT_COVER_IMG_URL;
+
     try {
       const booksCollection = collection(this._db, 'libros');
       const docRef = await addDoc(booksCollection, {
         title: book.title,
-        cover_url: book.cover_url ?? '',
+        cover_url: coverImage,
         isbn: book.isbn ?? '',
         author: book.author ?? '',
         genre: book.genre ?? '',
@@ -118,9 +122,9 @@ export class FirebaseCnBooks {
     try {
       const d = doc(this._db, 'libros', bookId);
 
-      //TODO: const coverImage = bookData.cover_url ?? DEFAULT_COVER_IMG;
+      const coverImage = bookData.cover_url?.trim() || DEFAULT_COVER_IMG_URL;
 
-      await updateDoc(d, { title: bookData.title, author: bookData.author, genre: bookData.genre, description: bookData.description, isbn: bookData.isbn, cover_url: bookData.cover_url })
+      await updateDoc(d, { title: bookData.title, author: bookData.author, genre: bookData.genre, description: bookData.description, isbn: bookData.isbn, cover_url: coverImage })
 
       this._popUp.open('Libro listo para editar', 'Cerrar', {
         duration: this.NOTIFICATION_TIMER,

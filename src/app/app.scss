@@ -2,9 +2,23 @@
 @use '../styles/palabrink-colors' as customTheme;
 
 ::ng-deep mat-drawer {
-  background-color: linear-gradient(
-    to bottom,
-    map.get(customTheme.$tertiary-palette, 70) 5%,
-    var(--mat-sys-surface) 100%
-  );
+  background-color: linear-gradient(to bottom,
+      map.get(customTheme.$tertiary-palette, 70) 5%,
+      var(--mat-sys-surface) 100%);
+}
+
+app-header {
+  min-height: 10vh
+}
+
+mat-drawer-container {
+  min-height: 100vh
+}
+
+router-outlet {
+  min-height: 80vh
+}
+
+app-footer {
+  min-height: 10vh
 }

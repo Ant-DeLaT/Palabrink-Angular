@@ -50,7 +50,8 @@ export class Profile implements OnInit {
     this.profileForm = this._fb.group({
       email: [{ value: _firebaseCnUsers.selectedUser()?.email, disabled: true }],
       name: [
-        _firebaseCnUsers.selectedUser()?.displayName,
+        // TODO: Corregir detección del nombre
+        _firebaseCnUsers.selectedUser()?.displayName ??'EL VALOR ES NULL',
         [Validators.required, Validators.pattern(/^[a-zA-Z0-9]+$/)],
       ],
       profileImgUrl: [_firebaseCnUsers.selectedUser()?.photoURL, Validators.required],
@@ -69,7 +70,7 @@ export class Profile implements OnInit {
       name,
       profileImgUrl,
     };
-
+    console.log({userObject});
     this._firebaseCnUsers.updateProfile(userObject);
   }
   openChangePsswd() {

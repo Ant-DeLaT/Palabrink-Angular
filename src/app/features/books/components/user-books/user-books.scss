@@ -1,9 +1,10 @@
-.btn-add-book-menu {
-    // TODO Mover botón derecha
-    display: block;
-    position: absolute;
-    float: right;
-    top: 7vh;
-    max-width: 20rem;
+section{
+    overflow-x: hidden;
+}
+.button-header {
     margin: 1rem;
+
+    button {
+        max-width: 20rem;
+    }
 }
