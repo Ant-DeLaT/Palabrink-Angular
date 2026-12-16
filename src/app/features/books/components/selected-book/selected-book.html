@@ -1,22 +1,55 @@
 <section>
   @if (book(); as selectedBook) {
-  <div class="dialog-container">
-    <div class="row mb-4">
-      <div class="col-8">
-        <h2>{{ selectedBook.title }}</h2>
-        <p class="subtitle">{{ selectedBook.author }}</p>
-        <p class="subtitle">{{ selectedBook.genre }}</p>
-        <p class="subtitle">Puntuación general: {{ selectedBook.rating }}/5</p>
-        <!-- TODO: Botón "añadir a mi biblioteca" ??? -->
-        <!-- <p class="subtitle">Tu puntuación: {{ selectedBook.rating }}/5</p> -->
-        <p class="description">{{ selectedBook.description }}</p>
-      </div>
-      <div class="col">
-        <img [src]="selectedBook.cover_url" alt="Imagen Libro" />
+  <div class="dialog-container overflow-y-auto">
+    <div class="mb-4">
+      <h2>{{ selectedBook.author }}</h2>
+      <img [src]="selectedBook.cover_url" alt="Imagen Libro" />
+      <p class="subtitle"><b style="font-style: normal">Género:</b> {{ selectedBook.genre }}</p>
+      <div class="subtitle row">
+        <div class="col p-0">
+          <b style="font-style: normal">Puntuación</b>
+          <span class="rating" role="img">
+            @for (star of stars; track star) {
+            <svg class="star" [class.lit]="isLit(star)" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+              aria-hidden="true" focusable="false">
+              <polygon
+                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+            </svg>
+            }
+          </span>
+        </div>
+        <div class="btn-container row gap-2">
+          @if (book()) {
+          @if (!fireBaseCnComments.userHasCommented()) {
+          <button class="col-4 add-btn" matButton="filled" type="button" (click)="addToLibrary()">
+            + Añadir a mi biblioteca
+          </button>
+          } @else {
+          <button class="col-4 delete-btn" matButton="filled" type="button" (click)="deleteFromLibrary()">
+            - Quitar de mi biblioteca
+          </button>
+          }
+          <!-- TODO:El botón debe cambiar si el usuario ya ha comentado el libro -->
+          <button class="col-4 add-btn" matButton="filled" type="button" (click)="addComment()"
+            [disabled]="!fireBaseCnComments.userHasCommented()">
+            Añadir comentario
+          </button>
+          }
+        </div>
       </div>
     </div>
-    <!-- TODO: Aquí van los comentarios de los usuarios -->
+
+    <p class="description">{{ selectedBook.description }}</p>
+
+    <hr />
+    <div class="row gap-3">
+
+      @for (comment of comments(); track comment.id) {
+      <app-user-comment class="col-12 col-md-4 col-xl-3" [comment]="comment"></app-user-comment>
+      }
+    </div>
   </div>
+
   } @else {
   <p>No se ha podido cargar el libro.</p>
   }

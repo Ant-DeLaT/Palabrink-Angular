@@ -9,15 +9,12 @@
     <img [src]="selectedUserImage()" alt="Perfil" />
   </button>
   <mat-menu #menu="matMenu">
-    @if (firebaseCnUsers.selectedUser()) {
-    <!-- TODO: Al hacer hover, cambiar el texto por "perfil" -->
-    <button mat-menu-item (click)="goTo('profile')">Hola, {{ selectedUserName() }}</button>
+    @if (firebaseCnUsers.selectedUser()) {     
+    <button mat-menu-item matTooltip="Ir a Perfil" matTooltipPosition="left" (click)="goTo('profile')">Hola, {{ selectedUserName() }}</button>
     <button mat-menu-item (click)="firebaseCnUsers.logout()">Logout</button>
     } @else {
     <button mat-menu-item disabled="true">{{ selectedUserName() }}</button>
     <button mat-menu-item (click)="goTo('login')">Login</button>
     }
   </mat-menu>
-
-  <!-- <a class="profile_btn" href="#"><img src="images/IconoPerfilXS.png" alt="Perfil" /></a> -->
 </header>

@@ -8,4 +8,5 @@ export const environment = {
         messagingSenderId: '9001649670',
         appId: '1:9001649670:web:62f4eb19056419cd8ea587',
     },
+    googleBooksApiKey: 'AIzaSyBDJCl5wCDohJbuz1gx1SbkC_0aXqm9qYc',
 };

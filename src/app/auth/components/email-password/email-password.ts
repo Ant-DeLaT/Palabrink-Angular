@@ -52,7 +52,7 @@ export class EmailPassword implements OnInit {
 
     this._popUp.open('Enlace enviado, si el correo existe lo recibirá en breve', 'Cerrar');
     this._firebaseCnUsers.sendRecoveryEmail(email);
-    //TODO:Limpiar el formulario
+    //OPT:Limpiar el formulario
     this.emailPasswordForm.reset();
   }
 }

@@ -1,3 +1,9 @@
 <div class="card-container" (click)="openCard()">
+  @if(book().cover_url === defaultCoverImgURL) {
+  <h3 class="title">{{book().title}}</h3>
+  }
   <img [src]="book().cover_url" [alt]="book().title" class="card-image" />
+  @if(!book().isbn){
+  <mat-icon>edit_note</mat-icon>
+  }
 </div>

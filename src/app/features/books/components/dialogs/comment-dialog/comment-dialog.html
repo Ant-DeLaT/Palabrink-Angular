@@ -1,0 +1,29 @@
+<div class="dialog-container">
+  <h2 mat-dialog-title>Agregar nuevo comentario</h2>
+  <!-- TODO:Dar formato general (un item debajo de otro) -->
+  <mat-dialog-content>
+    <form [formGroup]="commentForm">
+      <div>
+        <mat-form-field class="w-100">
+          <!-- TODO Añadir estrellas -->
+          <mat-label>Puntuación</mat-label>
+          <input matNativeControl type="number" formControlName="rating" min="1" max="5" />
+        </mat-form-field>
+      </div>
+      <!-- TODO:Esto tiene que ser un textArea -->
+      <div>
+        <mat-form-field class="w-100">
+          <mat-label>Comentario</mat-label>
+          <textarea matNativeControl type="text" formControlName="comment"></textarea>
+        </mat-form-field>
+      </div>
+    </form>
+  </mat-dialog-content>
+
+  <mat-dialog-actions>
+    <button matButton="tonal" type="button" mat-dialog-close="" cdkFocusInitial (click)="closeDialog()">
+      Cerrar
+    </button>
+    <button matButton="filled" type="button" (click)="onSubmit()">Comentar</button>
+  </mat-dialog-actions>
+</div>

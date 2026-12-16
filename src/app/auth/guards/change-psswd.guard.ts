@@ -15,34 +15,8 @@ export const changePsswdGuard: CanActivateFn = (route) => {
     return true;
   }
 
-  //TODO: False???
+ 
   console.log('guard', firebaseCnUsers.canChangePassword());
   // 2. Si no hay código, exige que el usuario venga del diálogo de reautenticación
   return firebaseCnUsers.canChangePassword() || router.createUrlTree(['/']);
 };
-/*
-POSIBLES CAUSAS DEL LOOP DE LOGIN
-
-RECOMENDADO POR LA IA
-import { inject } from '@angular/core';
-import { CanActivateFn, Router } from '@angular/router';
-import { Auth, authState } from '@angular/fire/auth';
-import { map, take } from 'rxjs';
-
-export const authGuard: CanActivateFn = (route, state) => {
-  const auth = inject(Auth);
-  const router = inject(Router);
-
-  return authState(auth).pipe(
-    take(1), // Toma solo el primer estado y cierra la suscripción automáticamente; uso alternativo: first()
-    map(user => {
-      if (user) {
-        return true;
-      } else {
-        // Redirige al login guardando la URL a la que intentaba acceder
-        return router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
-      }
-    })
-  );
-};
-*/

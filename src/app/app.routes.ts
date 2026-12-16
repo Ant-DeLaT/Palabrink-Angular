@@ -9,16 +9,22 @@ import { SelectedBook } from './features/books/components/selected-book/selected
 import { Profile } from './auth/components/profile/profile.component';
 import { ChangePassword } from './auth/components/change-password/change-password';
 import { changePsswdGuard } from './auth/guards/change-psswd.guard';
+import { UserBooks } from './features/books/components/user-books/user-books';
+import { CreateEditBook } from './features/books/components/create-edit-book/create-edit-book';
 
 export const routes: Routes = [
-  /* TODO hacer que redirigir no fuerce la salida de usuarios conectados*/
+  /* Hacer que redirigir no fuerce la salida de usuarios conectados*/
+  // Solucionado en el authGuard
   { path: '', component: Home, pathMatch: 'full', canActivate: [authGuard] },
   { path: 'profile', component: Profile, canActivate: [authGuard] },
   { path: 'login', component: Login },
   { path: 'register', component: Register },
   { path: 'reset-password', component: EmailPassword },
-  { path: 'selected-book/:id', component: SelectedBook },
+  { path: 'selected-book/:id', component: SelectedBook, canActivate: [authGuard] },
+  { path: 'library', component: UserBooks, canActivate: [authGuard] },
   { path: 'change-password', component: ChangePassword, canActivate: [changePsswdGuard] },
+  { path: 'create-edit-book', component: CreateEditBook, canActivate: [authGuard] },
+  { path: 'create-edit-book/:id', component: CreateEditBook, canActivate: [authGuard] },
   // "get"-> libro-idlibro
   { path: '**', component: MissingPage },
 ];

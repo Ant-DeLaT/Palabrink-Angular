@@ -1,12 +1,14 @@
-<app-header style="height: 10vh"></app-header>
-
-<mat-drawer-container style="height: 100vh" [hasBackdrop]="true">
+<app-header></app-header>
+<!-- mat-drawer-container es el contenedor para toda la función de desplazamiento -->
+<mat-drawer-container [hasBackdrop]="true">
+  <!-- mat-drawer es el continente de -->
   <mat-drawer mode="over" [opened]="sideBarService.sidebarOpen()">
     <app-sidebar></app-sidebar>
   </mat-drawer>
+  <!-- mat-drawer-content es el contenido principal; para indicar a Angular qué debe "empujar" -->
   <mat-drawer-content>
-    <router-outlet style="height: 80vh" />
+    <!-- Router muestra el contenido de la ruta -->
+    <router-outlet />
   </mat-drawer-content>
 </mat-drawer-container>
-
-<app-footer style="height: 10vh"></app-footer>
+<app-footer></app-footer>

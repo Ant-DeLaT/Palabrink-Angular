@@ -17,7 +17,6 @@ import { Router } from '@angular/router';
   styleUrl: './confirm-password-dialog.css',
 })
 export class ConfirmPasswordDialog {
-  private _dialog = inject(MatDialog);
   private _firebaseCnUsers = inject(FirebaseCnUsers);
   private _fb = inject(FormBuilder);
   private _popUp = inject(MatSnackBar);
@@ -26,8 +25,6 @@ export class ConfirmPasswordDialog {
   readonly dialogRef = inject(MatDialogRef<ConfirmPasswordDialog>);
 
   public confirmPasswordDialogForm: FormGroup;
-
-  public isPasswordHidden = signal(true);
 
   constructor() {
     this.confirmPasswordDialogForm = this._fb.group({
@@ -43,7 +40,8 @@ export class ConfirmPasswordDialog {
     try {
       await this._firebaseCnUsers.reauthenticate(password);
       this.dialogRef.close();
-      this._router.navigate(['change-password']);
+      this._router.navigate(['change - password']);
+      this._popUp.open('Contraseña cambiada con éxito', 'Cerrar', { duration: 3000 });
     } catch (error: any) {
       let message = 'Error al verificar la contraseña';
 
@@ -53,17 +51,7 @@ export class ConfirmPasswordDialog {
       this.confirmPasswordDialogForm.get('password')?.setErrors({ authError: message });
     }
   }
-  hidePassword() {
-    this.isPasswordHidden.set(!this.isPasswordHidden());
-  }
-
-  verifyPassworddAndRedirect(password: string) {
-    // if(this._firebaseCnUsers.PASSWORD_PATTERN==password)? :
-  }
   closeDialog() {
-    this._dialog.closeAll();
+    this.dialogRef.close();
   }
-  // closeDialog(){
-  //   this._dialog.close();
-  // }
 }

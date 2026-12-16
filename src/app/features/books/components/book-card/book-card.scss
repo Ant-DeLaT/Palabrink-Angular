@@ -1,0 +1,44 @@
+@use 'sass:map';
+@use '../../../../../styles/palabrink-colors' as customTheme;
+@use "../../../../../styles/_fonts" as fonts;
+
+.card-container {
+  // border: solid 1px black;
+  text-align: center;
+  display: flex;
+  border-radius: 1rem;
+  aspect-ratio: 2/3;
+  width: 20vw;
+  margin: 2rem;
+  position: relative;
+
+  .title {
+    margin: 1rem;
+    position: absolute;
+    max-width: 100%;
+    font-family: fonts.$header;
+    // font-weight: bold;
+    color: map.get(customTheme.$tertiary-palette, 90);
+    width: 77%;
+  }
+
+  .card-image {
+    border-radius: 0.7rem;
+    width: 100%;
+  }
+
+  mat-icon {
+    position: absolute;
+    margin: 10%;
+    bottom: 0;
+    right: 0;
+    color: map.get(customTheme.$secondary-palette, 10);
+    background-color: map.get(customTheme.$primary-palette, 95);
+    border-radius: 100%;
+  }
+}
+
+.card-container:hover {
+  cursor: pointer;
+  opacity: 0.5;
+}

@@ -25,11 +25,10 @@ export class Home implements OnInit {
     this._firebaseCnBooks
       .getBooks()
       .then((books: Book[]) => {
-        this.books.set(books);
-        
-      })
-      .catch((error: Error) => {
+        const filteredBooks = books.filter(b => b.isbn);
 
-      });
+        this.books.set(filteredBooks);
+      })
+      .catch((error: Error) => { });
   }
 }

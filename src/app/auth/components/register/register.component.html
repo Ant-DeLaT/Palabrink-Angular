@@ -26,13 +26,13 @@
       </mat-error>
     </mat-form-field>
 
-    <mat-form-field [matTooltip]="tooltipText" matTooltipClass="tooltip-multilinea" [aria-label]="tooltipText"
+    <mat-form-field [matTooltip]="formService.tooltipText" matTooltipClass="tooltip-multilinea" [aria-label]="formService.tooltipText"
       matTooltipPosition="below">
       <mat-label>Introduzca contraseña</mat-label>
-      <input matInput [type]="isPasswordHidden() ? 'password' : 'text'" formControlName="password" />
+      <input matInput [type]="formService.isPasswordHidden() ? 'password' : 'text'" formControlName="password" />
       <button mat-icon-button matSuffix type="button" [attr.aria-label]="'Hide password'"
-        [attr.aria-pressed]="isPasswordHidden()" (click)="hidePassword()">
-        <mat-icon>{{ isPasswordHidden() ? 'visibility_off' : 'visibility' }}</mat-icon>
+        [attr.aria-pressed]="formService.isPasswordHidden()" (click)="formService.hidePassword()">
+        <mat-icon>{{ formService.isPasswordHidden() ? 'visibility_off' : 'visibility' }}</mat-icon>
       </button>
       @let passwordErrors = formService.invalid(registerForm, 'password');
       <mat-error>
@@ -47,16 +47,17 @@
     </mat-form-field>
     <mat-form-field>
       <mat-label>Verifique contraseña</mat-label>
-      <input matInput [type]="isVerifyHidden() ? 'password' : 'text'" formControlName="password_verify" />
+      <input matInput [type]="formService.isVerifyHidden() ? 'password' : 'text'" formControlName="password_verify" />
       <button mat-icon-button matSuffix type="button" [attr.aria-label]="'Hide password'"
-        [attr.aria-pressed]="isVerifyHidden()" (click)="hideVerify()">
-        <mat-icon>{{ isVerifyHidden() ? 'visibility_off' : 'visibility' }}</mat-icon>
+        [attr.aria-pressed]="formService.isVerifyHidden()" (click)="formService.hideVerify()">
+        <mat-icon>{{ formService.isVerifyHidden() ? 'visibility_off' : 'visibility' }}</mat-icon>
       </button>
       @let password2Errors = formService.invalid(registerForm, 'password_verify');
       <mat-error>
         @if (password2Errors?.['required']) {
         <span>Este campo no puede estar vacío.</span>
         }
+        
       </mat-error>
     </mat-form-field>
     <mat-error>
